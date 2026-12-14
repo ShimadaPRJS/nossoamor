@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Uma surpresa</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 110%,#4e236e,transparent 65%),#0c071c;color:#fff6fa;text-align:center;font:16px system-ui}h1{font:italic 46px Georgia;margin:20px 0 30px}form{width:min(86vw,360px)}input,button{display:block;box-sizing:border-box;width:100%;padding:16px;border:1px solid #fff4;border-radius:28px;background:#fff1;color:white;font:inherit;margin:14px 0;text-align:center}button{background:linear-gradient(120deg,#ffd6ed,#c2aafa);color:#211135;cursor:pointer}b{color:#ffdfa0;font-size:42px;text-shadow:0 0 22px #ffc697}</style><form><b>✦</b><h1>Uma surpresa<br>para você</h1><label for="k">Cole a chave que recebeu</label><input id="k" type="password" required autocomplete="off"><button>Abrir meu presente</button><p role="status"></p></form><script>
+document.querySelector('form').onsubmit=async e=>{
+e.preventDefault()
+const status=document.querySelector('p'),hex=document.querySelector('input').value.trim()
+status.textContent='Abrindo…'
+try{
+if(!/^[a-f0-9]{32}$/i.test(hex)) throw Error()
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
+const bytes=new Uint8Array(await (await fetch('presente.bin')).arrayBuffer())
+const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+document.open();document.write(new TextDecoder().decode(raw));document.close()
+}catch{status.textContent='Não foi possível abrir. Confira a chave e a conexão.'}
+}</script></html>
